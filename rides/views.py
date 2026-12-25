@@ -3,6 +3,7 @@ import secrets
 from datetime import datetime, timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -54,6 +55,13 @@ def _invalid_payload_response(request):
     return redirect(
         safe_redirect_target(request, request.META.get("HTTP_REFERER"), "rides:dashboard")
     )
+
+
+def _render_map_page(request, template_name, context):
+    response = render(request, template_name, context)
+    if context["mapbox_public_token"]:
+        response["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 
 @login_required
@@ -195,7 +203,7 @@ def dashboard_view(request):
         },
     ]
 
-    return render(
+    return _render_map_page(
         request,
         "rides/dashboard.html",
         {
@@ -203,6 +211,7 @@ def dashboard_view(request):
             "active_role": active_role,
             "pickup": pickup,
             "drop": drop,
+            "mapbox_public_token": settings.MAPBOX_PUBLIC_TOKEN,
             "gender_match": gender_match,
             "active_tag": active_tag,
             "matched_pools": matched_pools,
@@ -285,7 +294,7 @@ def explore_view(request):
     wallet = _ensure_wallet(user)
     active_pass = CampusPass.objects.filter(user=user, is_active=True).first()
 
-    return render(
+    return _render_map_page(
         request,
         "rides/explore.html",
         {
@@ -295,6 +304,7 @@ def explore_view(request):
             "drop": drop or "Hinjawadi Phase 1",
             "raw_pickup": pickup,
             "raw_drop": drop,
+            "mapbox_public_token": settings.MAPBOX_PUBLIC_TOKEN,
             "date_filter": date_filter,
             "time_slot": time_slot,
             "gender_filter": gender_filter,

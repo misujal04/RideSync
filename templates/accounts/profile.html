@@ -3,7 +3,7 @@
 {% block title %}RideSync — My Profile{% endblock %}
 
 {% block page_heading %}My Profile{% endblock %}
-{% block page_subheading %}Personal info, college verification, emergency SOS contact, and ratings{% endblock %}
+{% block page_subheading %}Your account, garage, wallet, emergency, and ride settings{% endblock %}
 
 {% block content %}
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
@@ -64,6 +64,42 @@
         </button>
       </form>
     </nav>
+  </section>
+
+  <section aria-label="Account shortcuts" class="lg:col-span-12 bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-xl p-5">
+    <h2 class="font-title text-title-lg text-light-on-surface mb-4">Your RideSync</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <a href="{% url 'rides:garage' %}" class="flex items-center gap-3 p-4 rounded-lg border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors">
+        <span class="w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">sports_motorsports</span>
+        </span>
+        <span>
+          <span class="block font-label text-label-md text-light-on-surface">My Garage</span>
+          <span class="block font-body text-body-sm text-light-on-surface-variant">Manage your vehicles</span>
+        </span>
+      </a>
+      <a href="{% url 'wallet:wallet' %}" class="flex items-center gap-3 p-4 rounded-lg border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors">
+        <span class="w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+        </span>
+        <span>
+          <span class="block font-label text-label-md text-light-on-surface">Wallet &amp; Pass</span>
+          <span class="block font-body text-body-sm text-light-on-surface-variant">Balance and campus pass</span>
+        </span>
+      </a>
+      <form id="profile-logout-form" method="POST" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="flex w-full items-center gap-3 p-4 rounded-lg border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors text-left">
+          <span class="w-10 h-10 rounded-full bg-light-error-container text-light-on-error-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+          </span>
+          <span>
+            <span class="block font-label text-label-md text-light-on-surface">Sign out</span>
+            <span class="block font-body text-body-sm text-light-on-surface-variant">End your RideSync session</span>
+          </span>
+        </button>
+      </form>
+    </div>
   </section>
 
   <!-- Personal, College & Verification Settings -->

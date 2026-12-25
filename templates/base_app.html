@@ -5,13 +5,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="mapbox-public-token" content="{{ mapbox_public_token|default:'' }}">
   <title>{% block title %}RideSync — Campus Ride-Sharing{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="{% static 'js/tailwind-config.js' %}"></script>
+  {% if mapbox_public_token %}
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.37.0/mapbox-gl.css" rel="stylesheet">
+  {% endif %}
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sofia+Sans+Semi+Condensed:wght@700;800&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/ridesync.css' %}">
   <script type="module" src="{% static 'js/ridesync.js' %}"></script>
+  <script type="module" src="{% static 'js/mapbox-maps.js' %}"></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-navy-road text-light-on-surface font-body min-h-screen antialiased pb-20 lg:pb-0">

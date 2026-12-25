@@ -219,6 +219,36 @@ class OTPAbuseControlTests(TestCase):
         )
         self.assertEqual(response.status_code, 403)
 
+
+class MobileNavigationTests(TestCase):
+    def test_mobile_navigation_has_four_tabs_and_profile_shortcuts(self):
+        user = StudentUser.objects.create_user(
+            username="mobile_nav_student",
+            email="mobile.nav@imcc.edu.in",
+            password="pass12345",
+        )
+        self.client.force_login(user)
+        response = self.client.get(reverse("accounts:profile"))
+
+        self.assertEqual(response.status_code, 200)
+        page = response.content.decode()
+        mobile_nav = re.search(
+            r'<nav aria-label="Mobile"[^>]*>(.*?)</nav>',
+            page,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(mobile_nav)
+        mobile_nav_html = mobile_nav.group(1)
+        self.assertEqual(len(re.findall(r"<a\b", mobile_nav_html)), 4)
+        for label in ("Home", "Explore", "Trips", "Profile"):
+            self.assertIn(label, mobile_nav_html)
+        self.assertNotIn(reverse("rides:garage"), mobile_nav_html)
+        self.assertNotIn(reverse("wallet:wallet"), mobile_nav_html)
+        self.assertIn(f'href="{reverse("rides:garage")}"', page)
+        self.assertIn(f'href="{reverse("wallet:wallet")}"', page)
+        self.assertIn(f'action="{reverse("accounts:logout")}"', page)
+        self.assertIn('id="profile-logout-form"', page)
+
     def test_malformed_auth_json_returns_bad_request(self):
         response = self.client.post(
             reverse("accounts:password_reset_send_otp"),

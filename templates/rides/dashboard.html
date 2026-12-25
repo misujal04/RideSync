@@ -80,14 +80,14 @@
     <!-- Passenger Pickup & Drop Search -->
     <section id="ride-location-card" {% if active_role != 'rider' %}hidden{% endif %} aria-label="Search commute pools" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-xl p-4">
       <search>
-        <form id="ride-search-form" method="GET" action="{% url 'rides:dashboard' %}" class="flex flex-col gap-3">
+        <form id="ride-search-form" method="GET" action="{% url 'rides:dashboard' %}" data-route-preview-map="ride-map" class="flex flex-col gap-3">
           <input type="hidden" name="role" value="rider">
           <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-end gap-2.5">
             <div>
               <label for="ride-pickup-input" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Pickup location</label>
               <div class="relative flex items-center">
                 <span class="material-symbols-outlined text-[18px] text-park-green absolute left-3 pointer-events-none" aria-hidden="true">trip_origin</span>
-                <input id="ride-pickup-input" name="pickup" type="text" value="{{ pickup }}" placeholder="Enter pickup location" class="w-full pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <input id="ride-pickup-input" name="pickup" type="text" value="{{ pickup }}" placeholder="Enter pickup location" data-mapbox-location-role="origin" class="w-full pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary">
               </div>
             </div>
 
@@ -99,7 +99,7 @@
               <label for="ride-drop-input" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Drop location</label>
               <div class="relative flex items-center">
                 <span class="material-symbols-outlined text-[18px] text-light-error absolute left-3 pointer-events-none" aria-hidden="true">location_on</span>
-                <input id="ride-drop-input" name="drop" type="text" value="{{ drop }}" placeholder="Enter drop location" class="w-full pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <input id="ride-drop-input" name="drop" type="text" value="{{ drop }}" placeholder="Enter drop location" data-mapbox-location-role="destination" class="w-full pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary">
               </div>
             </div>
           </div>
@@ -184,6 +184,7 @@
       </div>
 
       <div class="relative w-full h-80 bg-light-surface-container overflow-hidden">
+        <div id="ride-map" class="absolute inset-0 hidden" aria-label="Mapbox map of nearby Pune ride routes"></div>
         <svg id="pune-gmap-svg" viewBox="0 0 700 340" class="w-full h-full transition-transform duration-state-change ease-state-change" style="transform-origin: center;" role="img" aria-label="Interactive Pune commute corridor map from FC Road to Hinjawadi Phase 1">
           <rect width="700" height="340" fill="#F1EFEA"></rect>
           <path d="M210,165 Q280,145 340,185 Q360,245 295,275 Q225,260 210,165 Z" fill="#C8E6C9"></path>
@@ -250,7 +251,7 @@
           </g>
         </svg>
 
-        <div class="absolute bottom-3 right-3 flex flex-col gap-1.5">
+        <div id="legacy-map-controls" class="absolute bottom-3 right-3 flex flex-col gap-1.5">
           <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col shadow-sm">
             <button type="button" id="map-zoom-in" aria-label="Zoom in map" class="w-8 h-8 flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low border-b border-light-outline-variant">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
@@ -268,7 +269,9 @@
       <div class="bg-light-surface-container-lowest border-t border-light-outline-variant px-5 py-3.5 flex flex-wrap items-center justify-between gap-gutter-sm">
         <div class="flex items-center gap-2.5">
           <span class="material-symbols-outlined text-[20px] text-park-green" aria-hidden="true">alt_route</span>
-          <span class="font-label text-label-md text-light-on-surface">Via Ganeshkhind &amp; Baner Rd · 22 min ETA</span>
+          <span id="ride-route-status" class="font-label text-label-md text-light-on-surface" aria-live="polite">
+            {% if mapbox_public_token %}Choose pickup and destination from the suggestions to preview a driving-profile route estimate.{% else %}Illustrative corridor map · add a Mapbox public token to enable live maps and routing.{% endif %}
+          </span>
         </div>
         <span class="font-mono text-mono-md text-light-primary tabular-nums">{% if matched_pools %}{{ matched_pools.0.computed_score }}%{% else %}94%{% endif %} route match</span>
       </div>
@@ -403,16 +406,16 @@
     </form>
   </div>
 
-  <form method="POST" action="{% url 'rides:host_route' %}" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4">
+  <form method="POST" action="{% url 'rides:host_route' %}" data-route-preview-map="ride-map" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4">
     {% csrf_token %}
     <input type="hidden" name="mode" value="create">
     <div>
       <label for="hr-origin" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Starting location</label>
-      <input id="hr-origin" name="origin" type="text" required value="FC Road, Shivajinagar" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md">
+      <input id="hr-origin" name="origin" type="text" required value="FC Road, Shivajinagar" data-mapbox-location-role="origin" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md">
     </div>
     <div>
       <label for="hr-dest" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Destination</label>
-      <input id="hr-dest" name="destination" type="text" required value="Hinjawadi Phase 1" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md">
+      <input id="hr-dest" name="destination" type="text" required value="Hinjawadi Phase 1" data-mapbox-location-role="destination" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md">
     </div>
     <div class="sm:col-span-2">
       <label for="hr-via" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Route via</label>
@@ -595,6 +598,8 @@
       const p = document.getElementById('ride-pickup-input');
       const d = document.getElementById('ride-drop-input');
       [p.value, d.value] = [d.value, p.value];
+      const form = document.getElementById('ride-search-form');
+      form.dispatchEvent(new Event('ridesync:locations-swapped'));
     });
 
     document.querySelectorAll('.map-pool-pin').forEach((pin) => {

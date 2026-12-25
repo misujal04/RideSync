@@ -277,13 +277,12 @@ Automated tests cover two-student and admin workflows against MySQL:
    - Admin     : admin@ridesync.edu.in     / admin2026
 
 
-11. FUTURE ENHANCEMENTS (NOT YET INTEGRATED)
+11. FUTURE ENHANCEMENTS
 --------------------------------------------------------------------------------
-- Live GPS telemetry and Google Maps routing replacing the static corridor SVG
-  map. The current map remains an SVG; Google Maps has not been integrated.
-  A no-billing Maps Demo Key can prototype supported APIs with a documented
-  limit of 100 requests per day per API; standard India-priced Essentials SKUs
-  have separate monthly free-usage caps and require billing.
+- Live GPS telemetry. Mapbox GL JS, Search Box autocomplete, and Directions
+  route previews are integrated when MAPBOX_PUBLIC_TOKEN is configured. Route
+  previews use the automotive driving profile, not a motorcycle-specific one;
+  temporary search results and coordinates are not stored by RideSync.
 - Production SMS OTP delivery (e.g., Twilio / MSG91); email OTP delivery is
   implemented through admin-configured Gmail SMTP, with the development email
   console as the default fallback.

@@ -1,7 +1,7 @@
 import json
 from datetime import timedelta
 from decimal import Decimal
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -209,6 +209,33 @@ class RidesWorkflowTests(TestCase):
         self.assertFalse(RideBooking.objects.exists())
         self.pool.refresh_from_db()
         self.assertEqual(self.pool.available_seats, 1)
+
+    @override_settings(MAPBOX_PUBLIC_TOKEN="public-token")
+    def test_map_pages_expose_the_restricted_public_token(self):
+        self.client.force_login(self.rider)
+        for url in (reverse("rides:dashboard"), reverse("rides:explore")):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response,
+                    '<meta name="mapbox-public-token" content="public-token">',
+                    html=True,
+                )
+                self.assertEqual(
+                    response.headers["Referrer-Policy"],
+                    "strict-origin-when-cross-origin",
+                )
+
+    @override_settings(MAPBOX_PUBLIC_TOKEN="")
+    def test_dashboard_uses_the_illustrative_map_without_a_token(self):
+        self.client.force_login(self.rider)
+        response = self.client.get(reverse("rides:dashboard"))
+        self.assertContains(response, "Illustrative corridor map")
+        self.assertNotContains(
+            response,
+            "https://api.mapbox.com/mapbox-gl-js/v3.37.0/mapbox-gl.css",
+        )
 
     def test_wallet_booking_cannot_overdraw_balance(self):
         WalletAccount.objects.filter(user=self.rider).update(balance=0)

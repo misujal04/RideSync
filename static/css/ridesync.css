@@ -156,6 +156,72 @@ dialog::backdrop {
   animation: scooterFloatMobile 2.4s ease-in-out infinite;
 }
 
+.mapbox-autocomplete-container {
+  position: relative;
+}
+
+.mapbox-suggestions {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  left: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid #DADCE0;
+  border-radius: 0.5rem;
+  background: #FFFFFF;
+  color: #202124;
+  box-shadow: 0 8px 20px rgb(7 20 50 / 0.16);
+  list-style: none;
+}
+
+.mapbox-suggestion-option {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.mapbox-suggestion-option:hover,
+.mapbox-suggestion-option:focus,
+.mapbox-suggestion-option[aria-selected="true"] {
+  outline: none;
+  background: #F1F3F4;
+}
+
+.mapbox-suggestion-name {
+  font-weight: 700;
+}
+
+.mapbox-suggestion-address,
+.mapbox-search-attribution,
+.mapbox-suggestion-message {
+  color: #5F6368;
+  font-size: 0.75rem;
+}
+
+.mapbox-suggestion-address {
+  line-height: 1.4;
+}
+
+.mapbox-search-attribution,
+.mapbox-suggestion-message {
+  padding: 0.5rem 0.75rem;
+}
+
+.mapbox-gl-map {
+  width: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bike-pin-pulse,
   .live-dot,

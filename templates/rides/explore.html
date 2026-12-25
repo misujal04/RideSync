@@ -18,12 +18,12 @@
   <!-- Full Search & Multi-Criteria Filter Form -->
   <section aria-label="Search and filter rides" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-xl p-5">
     <search>
-      <form method="GET" action="{% url 'rides:explore' %}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+      <form method="GET" action="{% url 'rides:explore' %}" data-route-preview-map="explore-map" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
         <div class="lg:col-span-2">
           <label for="ex-pickup" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Pickup location</label>
           <div class="relative flex items-center">
             <span class="material-symbols-outlined text-[18px] text-park-green absolute left-3 pointer-events-none" aria-hidden="true">trip_origin</span>
-            <input id="ex-pickup" name="pickup" type="text" value="{{ raw_pickup }}" placeholder="e.g. FC Road, Shivajinagar" class="w-full pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+            <input id="ex-pickup" name="pickup" type="text" value="{{ raw_pickup }}" placeholder="e.g. FC Road, Shivajinagar" data-mapbox-location-role="origin" class="w-full pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
           </div>
         </div>
 
@@ -31,7 +31,7 @@
           <label for="ex-drop" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Destination</label>
           <div class="relative flex items-center">
             <span class="material-symbols-outlined text-[18px] text-light-error absolute left-3 pointer-events-none" aria-hidden="true">location_on</span>
-            <input id="ex-drop" name="drop" type="text" value="{{ raw_drop }}" placeholder="e.g. Hinjawadi Phase 1" class="w-full pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+            <input id="ex-drop" name="drop" type="text" value="{{ raw_drop }}" placeholder="e.g. Hinjawadi Phase 1" data-mapbox-location-role="destination" class="w-full pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
           </div>
         </div>
 
@@ -87,6 +87,16 @@
       </form>
     </search>
   </section>
+
+  {% if mapbox_public_token %}
+  <section class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-xl overflow-hidden">
+    <div class="px-5 py-3 border-b border-light-outline-variant">
+      <h2 class="font-title text-title-md text-light-on-surface">Route preview</h2>
+      <p id="explore-route-status" class="font-body text-body-sm text-light-on-surface-variant" aria-live="polite">Choose pickup and destination from the suggestions to preview a driving-profile route estimate.</p>
+    </div>
+    <div id="explore-map" class="w-full h-72" aria-label="Mapbox route preview map"></div>
+  </section>
+  {% endif %}
 
   <!-- Available Ride Cards -->
   <section class="flex flex-col gap-4">
@@ -210,16 +220,16 @@
       </button>
     </form>
   </div>
-  <form method="POST" action="{% url 'rides:host_route' %}" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4">
+  <form method="POST" action="{% url 'rides:host_route' %}" data-route-preview-map="explore-map" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4">
     {% csrf_token %}
     <input type="hidden" name="mode" value="create">
     <div>
       <label for="ex-hr-origin" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Starting location</label>
-      <input id="ex-hr-origin" name="origin" type="text" required value="FC Road, Shivajinagar" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md">
+      <input id="ex-hr-origin" name="origin" type="text" required value="FC Road, Shivajinagar" data-mapbox-location-role="origin" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md">
     </div>
     <div>
       <label for="ex-hr-dest" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Destination</label>
-      <input id="ex-hr-dest" name="destination" type="text" required value="Hinjawadi Phase 1" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md">
+      <input id="ex-hr-dest" name="destination" type="text" required value="Hinjawadi Phase 1" data-mapbox-location-role="destination" class="w-full px-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md">
     </div>
     <div class="sm:col-span-2">
       <label for="ex-hr-via" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Route via</label>
